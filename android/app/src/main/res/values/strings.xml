@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">RailQuick</string>
+    <string name="title_activity_main">RailQuick</string>
+    <string name="package_name">in.railquick.app</string>
+    <string name="custom_url_scheme">in.railquick.app</string>
+</resources>

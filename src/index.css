@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  :root {
+    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  @media (max-width: 480px) {
+    html {
+      font-size: 15px;
+    }
+  }
+
+  html,
+  body {
+    margin: 0;
+    width: 100%;
+    max-width: 100vw;
+    background: #080A0E;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    overflow-x: clip;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  input,
+  textarea,
+  select {
+    user-select: text;
+    -webkit-user-select: text;
+    max-width: 100%;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes marqueeLtr {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+@keyframes marqueeRtl {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee-ltr {
+  display: flex;
+  width: max-content;
+  animation: marqueeLtr 34s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-rtl {
+  display: flex;
+  width: max-content;
+  animation: marqueeRtl 38s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-ltr-slow {
+  display: flex;
+  width: max-content;
+  animation: marqueeLtr 50s linear infinite;
+  will-change: transform;
+}
+
+.animate-reviews-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeRtl 34s linear infinite;
+  will-change: transform;
+}
+
+.animate-reviews-marquee:hover,
+.animate-reviews-marquee:active {
+  animation-play-state: paused;
+}
+
+/* Hero backdrop: slow GPU-only drift so the pattern feels alive (Zomato / Blinkit style) */
+@keyframes rqHeroDrift {
+  0% {
+    transform: scale(1.14) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.14) translate3d(-5%, -4%, 0);
+  }
+}
+
+.rq-hero-drift {
+  animation: rqHeroDrift 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rq-hero-drift {
+    animation: none;
+    transform: scale(1.04);
+  }
+}
