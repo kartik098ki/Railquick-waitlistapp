@@ -195,7 +195,13 @@ export async function signInWithGoogleOAuth() {
   }
 
   // 2) Pre-warmed Chrome Custom Tabs (native) or standard Web OAuth redirect
-  const redirectTo = native ? 'http://localhost:5173' : window.location.origin;
+  const webRedirectOrigin =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'railquickapp.com' ||
+      window.location.hostname === 'www.railquickapp.com')
+      ? 'https://railquickapp.com'
+      : window.location.origin;
+  const redirectTo = native ? 'http://localhost:5173' : webRedirectOrigin;
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',

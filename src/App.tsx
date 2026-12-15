@@ -252,30 +252,67 @@ export function App() {
     fetchStoreStatus();
     fetchCatalog();
 
-    // Every app launch starts cleanly on the animated RailQuick logo splash (2.35s reveal)
-    Promise.all([supabase.auth.getSession(), new Promise((r) => setTimeout(r, 1400))]).then(([sessionRes]) => {
-      if (!mounted) return;
-      const sessionUser = extractUserProfile(sessionRes.data?.session?.user);
-      if (sessionUser) {
-        setUser(sessionUser);
-        const restored = loadSavedJourney(sessionUser.id);
-        if (restored) {
-          setJourney(restored);
-          setScreen(restored.serviceability?.isArrivingAtAnvt ? 'store_home' : 'coming_soon');
-          setTimeout(() => revalidateJourney(), 1200);
-        } else {
-          setScreen('pnr_entry');
-        }
-        // Hydrate secondary user metadata in background without stalling UI transition
-        syncUserProfileToSupabase(sessionUser);
-        fetchUserProfilePhone(sessionUser.id).then((phone) => {
-          if (phone) setUser((prev) => (prev ? { ...prev, phone } : prev));
-        });
-        fetchOrders(sessionUser);
-      } else {
-        setScreen('login');
+    // Handle web OAuth error params if redirected back with an error
+    if (!isCapacitorNative() && typeof window !== 'undefined') {
+      const sp = new URLSearchParams(window.location.search);
+      const hp = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+      const oauthErr =
+        sp.get('error_description') ||
+        hp.get('error_description') ||
+        sp.get('error') ||
+        hp.get('error');
+      if (oauthErr) {
+        try {
+          window.history.replaceState({}, document.title, window.location.pathname || '/');
+        } catch {}
+        setTimeout(() => {
+          window.dispatchEvent(new CustomEvent('railquick:oauth-error', { detail: oauthErr }));
+        }, 1500);
       }
-    });
+    }
+
+    const hasWebOAuthCallback =
+      !isCapacitorNative() &&
+      typeof window !== 'undefined' &&
+      (window.location.search.includes('code=') ||
+        window.location.hash.includes('access_token='));
+
+    // Every app launch starts cleanly on the animated RailQuick logo splash (1.4s reveal)
+    Promise.all([supabase.auth.getSession(), new Promise((r) => setTimeout(r, 1400))]).then(
+      async ([sessionRes]) => {
+        if (!mounted) return;
+        let sessionUser = extractUserProfile(sessionRes.data?.session?.user);
+        // On web OAuth return (?code=...), wait briefly for detectSessionInUrl PKCE exchange if still in flight
+        if (!sessionUser && hasWebOAuthCallback) {
+          for (let i = 0; i < 6 && mounted; i += 1) {
+            await new Promise((r) => setTimeout(r, 400));
+            const retry = await supabase.auth.getSession();
+            sessionUser = extractUserProfile(retry.data?.session?.user);
+            if (sessionUser) break;
+          }
+        }
+        if (!mounted) return;
+        if (sessionUser) {
+          setUser(sessionUser);
+          const restored = loadSavedJourney(sessionUser.id);
+          if (restored) {
+            setJourney(restored);
+            setScreen(restored.serviceability?.isArrivingAtAnvt ? 'store_home' : 'coming_soon');
+            setTimeout(() => revalidateJourney(), 1200);
+          } else {
+            setScreen('pnr_entry');
+          }
+          // Hydrate secondary user metadata in background without stalling UI transition
+          syncUserProfileToSupabase(sessionUser);
+          fetchUserProfilePhone(sessionUser.id).then((phone) => {
+            if (phone) setUser((prev) => (prev ? { ...prev, phone } : prev));
+          });
+          fetchOrders(sessionUser);
+        } else {
+          setScreen('login');
+        }
+      }
+    );
 
     let syncedUserKey = '';
     const hydrateUserSessionFast = (rawUser: any) => {

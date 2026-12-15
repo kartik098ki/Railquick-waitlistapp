@@ -276,11 +276,11 @@ export const LoginScreen: React.FC = () => {
         transition={{ type: 'spring', stiffness: 320, damping: 28 }}
         className="relative z-20 -mt-5 bg-white rounded-t-[30px] px-5 pt-7 pb-7 shadow-[0_-18px_46px_rgba(15,23,42,0.08)] border-t border-slate-100"
       >
-        <h1 className="text-center text-[23.5px] font-black tracking-[-0.03em] text-[#0E2925] leading-[1.12]">
+        <h1 className="text-center text-[clamp(17px,4.8vw,21px)] font-black tracking-[-0.03em] text-[#0E2925] leading-[1.15] whitespace-nowrap">
           Need Emergency? RailQuick it
         </h1>
-        <p className="text-center text-[11px] text-slate-400 mt-2 font-bold tracking-tight">
-          1,000+ Water, Snacks, Medicines &amp; Travel Products at your seat
+        <p className="text-center text-[12px] text-slate-500 mt-1.5 font-bold tracking-tight">
+          Get 1,000+ products at your seat in minutes
         </p>
 
         {errorMsg && (
