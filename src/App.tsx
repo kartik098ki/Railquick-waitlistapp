@@ -38,6 +38,7 @@ import { ContactScreen } from './components/ContactScreen';
 import { CartSheet } from './components/CartSheet';
 import { AccountSheet } from './components/AccountSheet';
 import { ProductDetailSheet } from './components/ProductDetailSheet';
+import { MaintenanceScreen } from './components/MaintenanceScreen';
 
 const DEFAULT_STORE: StoreSettings = {
   station_code: 'ANVT',
@@ -725,6 +726,10 @@ export function App() {
     setCart({});
     setScreen('login');
   };
+
+  if (!isCapacitorNative()) {
+    return <MaintenanceScreen />;
+  }
 
   return (
     <div className="min-h-dvh w-full bg-[#080A0E] flex justify-center">
